@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>WhatsApp API Tester</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+
+    button {
+      padding: 8px 14px;
+      margin: 5px 0;
+      cursor: pointer;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0 10px 0;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      height: 90px;
+    }
+
+    pre {
+      background: #111;
+      color: #0f0;
+      padding: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      border-radius: 6px;
+    }
+
+    .qr-box {
+      word-break: break-all;
+      background: #eee;
+      padding: 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>WhatsApp Automation API Tester</h1>
+
+  <div class="card">
+    <h2>1. Start WhatsApp Session</h2>
+    <button onclick="startSession()">Start Session</button>
+    <pre id="startOutput">Output will appear here...</pre>
+  </div>
+
+  <div class="card">
+    <h2>2. Get QR Code</h2>
+    <button onclick="getQR()">Get QR</button>
+    <div id="qrText" class="qr-box">QR string will appear here...</div>
+    <pre id="qrOutput">Output will appear here...</pre>
+  </div>
+
+  <div class="card">
+    <h2>3. Check Status</h2>
+    <button onclick="checkStatus()">Check Status</button>
+    <pre id="statusOutput">Output will appear here...</pre>
+  </div>
+
+  <div class="card">
+    <h2>4. Send Single Message</h2>
+
+    <label>Phone Number</label>
+    <input id="singlePhone" type="text" placeholder="Example: 9876543210" />
+
+    <label>Message</label>
+    <textarea id="singleMessage" placeholder="Type message here..."></textarea>
+
+    <button onclick="sendSingleMessage()">Send Single Message</button>
+    <pre id="singleOutput">Output will appear here...</pre>
+  </div>
+
+  <div class="card">
+    <h2>5. Send Bulk Messages</h2>
+
+    <label>Contacts JSON</label>
+    <textarea id="contactsJson">
+[
+  {
+    "name": "Karan",
+    "phone": "9876543210",
+    "date": "25 May"
+  },
+  {
+    "name": "Rohit",
+    "phone": "9812345678",
+    "date": "26 May"
+  }
+]
+    </textarea>
+
+    <label>Message Template</label>
+    <textarea id="bulkMessageTemplate">Hi {{name}}, your appointment is on {{date}}.</textarea>
+
+    <label>Delay in milliseconds</label>
+    <input id="delayMs" type="number" value="3000" />
+
+    <button onclick="sendBulkMessages()">Send Bulk Messages</button>
+    <pre id="bulkOutput">Output will appear here...</pre>
+  </div>
+
+  <div class="card">
+    <h2>6. Get Message Logs</h2>
+    <button onclick="getLogs()">Get Logs</button>
+    <pre id="logsOutput">Output will appear here...</pre>
+  </div>
+
+  <div class="card">
+    <h2>7. Logout WhatsApp</h2>
+    <button onclick="logoutWhatsapp()">Logout</button>
+    <pre id="logoutOutput">Output will appear here...</pre>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

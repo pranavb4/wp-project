@@ -1,0 +1,127 @@
+const qrcode = require("qrcode-terminal");
+const { Client, LocalAuth } = require("whatsapp-web.js");
+
+let client = null;
+let qrCode = null;
+let status = "not_started";
+let clientReady = false;
+let isInitializing = false;
+
+function initializeWhatsAppClient() {
+  if (clientReady) {
+    return {
+      success: true,
+      message: "WhatsApp client is already ready.",
+      status,
+    };
+  }
+
+  if (isInitializing) {
+    return {
+      success: true,
+      message: "WhatsApp client is already initializing.",
+      status,
+    };
+  }
+
+  isInitializing = true;
+  status = "initializing";
+
+  client = new Client({
+    authStrategy: new LocalAuth(),
+    puppeteer: {
+      headless: false,
+      args: ["--no-sandbox", "--disable-setuid-sandbox"],
+    },
+  });
+
+  client.on("qr", (qr) => {
+    qrCode = qr;
+    status = "qr_required";
+
+    console.log("\nScan this QR code using WhatsApp mobile app:\n");
+    qrcode.generate(qr, { small: true });
+  });
+
+  client.on("authenticated", () => {
+    status = "authenticated";
+    console.log("WhatsApp authenticated.");
+  });
+
+  client.on("ready", () => {
+    clientReady = true;
+    isInitializing = false;
+    qrCode = null;
+    status = "ready";
+
+    console.log("WhatsApp client is ready.");
+  });
+
+  client.on("auth_failure", (msg) => {
+    clientReady = false;
+    isInitializing = false;
+    status = "auth_failed";
+
+    console.log("Authentication failed:", msg);
+  });
+
+  client.on("disconnected", (reason) => {
+    clientReady = false;
+    isInitializing = false;
+    status = "disconnected";
+
+    console.log("WhatsApp disconnected:", reason);
+  });
+
+  client.initialize();
+
+  return {
+    success: true,
+    message: "WhatsApp client initialization started.",
+    status,
+  };
+}
+
+module.exports = {
+  initializeWhatsAppClient,
+
+  get client() {
+    return client;
+  },
+
+  set client(value) {
+    client = value;
+  },
+
+  get qrCode() {
+    return qrCode;
+  },
+
+  set qrCode(value) {
+    qrCode = value;
+  },
+
+  get status() {
+    return status;
+  },
+
+  set status(value) {
+    status = value;
+  },
+
+  get clientReady() {
+    return clientReady;
+  },
+
+  set clientReady(value) {
+    clientReady = value;
+  },
+
+  get isInitializing() {
+    return isInitializing;
+  },
+
+  set isInitializing(value) {
+    isInitializing = value;
+  },
+};

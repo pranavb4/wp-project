@@ -1,0 +1,20 @@
+const express = require("express");
+
+const {
+  startWhatsAppSession,
+  getQRCode,
+  getWhatsAppStatus,
+  logoutWhatsApp,
+} = require("../controllers/whatsappController");
+
+const router = express.Router();
+
+router.post("/start", startWhatsAppSession);
+
+router.get("/qr", getQRCode);
+
+router.get("/status", getWhatsAppStatus);
+
+router.post("/logout", logoutWhatsApp);
+
+module.exports = router;

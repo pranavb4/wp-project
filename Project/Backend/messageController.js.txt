@@ -1,0 +1,207 @@
+const whatsappConfig = require("../config/whatsapp");
+const formatPhoneNumber = require("../utils/formatPhoneNumber");
+const formatMessage = require("../utils/formatMessage");
+const delay = require("../utils/delay");
+
+const messageLogs = require("../data/messageLogs");
+
+const sendSingleMessage = async (req, res) => {
+  try {
+    if (!whatsappConfig.clientReady || !whatsappConfig.client) {
+      return res.status(400).json({
+        success: false,
+        message: "WhatsApp client is not ready. Start session and scan QR first.",
+      });
+    }
+
+    const { phone, message } = req.body;
+
+    if (!phone || !message) {
+      return res.status(400).json({
+        success: false,
+        message: "phone and message are required.",
+      });
+    }
+
+    const formattedPhone = formatPhoneNumber(phone);
+
+    if (!formattedPhone) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid phone number.",
+      });
+    }
+
+    const chatId = `${formattedPhone}@c.us`;
+
+    await whatsappConfig.client.sendMessage(chatId, message);
+
+    const log = {
+      phone: formattedPhone,
+      message,
+      status: "sent",
+      sentAt: new Date().toISOString(),
+    };
+
+    messageLogs.push(log);
+
+    res.json({
+      success: true,
+      message: "Message sent successfully.",
+      result: log,
+    });
+  } catch (error) {
+    const log = {
+      phone: req.body.phone || null,
+      message: req.body.message || null,
+      status: "failed",
+      reason: error.message,
+      failedAt: new Date().toISOString(),
+    };
+
+    messageLogs.push(log);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to send message.",
+      error: error.message,
+    });
+  }
+};
+
+const sendBulkMessages = async (req, res) => {
+  try {
+    if (!whatsappConfig.clientReady || !whatsappConfig.client) {
+      return res.status(400).json({
+        success: false,
+        message: "WhatsApp client is not ready. Start session and scan QR first.",
+      });
+    }
+
+    const { contacts, messageTemplate, delayMs = 3000 } = req.body;
+
+    if (!Array.isArray(contacts) || contacts.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "contacts array is required.",
+      });
+    }
+
+    if (!messageTemplate || messageTemplate.trim() === "") {
+      return res.status(400).json({
+        success: false,
+        message: "messageTemplate is required.",
+      });
+    }
+
+    const results = [];
+    const usedPhones = new Set();
+
+    for (const contact of contacts) {
+      const rawPhone = contact.phone;
+      const formattedPhone = formatPhoneNumber(rawPhone);
+
+      if (!formattedPhone) {
+        const skippedLog = {
+          phone: rawPhone || null,
+          status: "skipped",
+          reason: "Invalid phone number",
+          time: new Date().toISOString(),
+        };
+
+        results.push(skippedLog);
+        messageLogs.push(skippedLog);
+        continue;
+      }
+
+      if (usedPhones.has(formattedPhone)) {
+        const duplicateLog = {
+          phone: formattedPhone,
+          status: "skipped",
+          reason: "Duplicate phone number in request",
+          time: new Date().toISOString(),
+        };
+
+        results.push(duplicateLog);
+        messageLogs.push(duplicateLog);
+        continue;
+      }
+
+      usedPhones.add(formattedPhone);
+
+      const finalMessage = formatMessage(messageTemplate, contact);
+      const chatId = `${formattedPhone}@c.us`;
+
+      try {
+        await whatsappConfig.client.sendMessage(chatId, finalMessage);
+
+        const sentLog = {
+          phone: formattedPhone,
+          message: finalMessage,
+          status: "sent",
+          sentAt: new Date().toISOString(),
+        };
+
+        results.push(sentLog);
+        messageLogs.push(sentLog);
+
+        console.log(`Message sent to ${formattedPhone}`);
+
+        await delay(delayMs);
+      } catch (error) {
+        const failedLog = {
+          phone: formattedPhone,
+          message: finalMessage,
+          status: "failed",
+          reason: error.message,
+          failedAt: new Date().toISOString(),
+        };
+
+        results.push(failedLog);
+        messageLogs.push(failedLog);
+
+        console.log(`Failed to send to ${formattedPhone}:`, error.message);
+      }
+    }
+
+    const sent = results.filter((r) => r.status === "sent").length;
+    const failed = results.filter((r) => r.status === "failed").length;
+    const skipped = results.filter((r) => r.status === "skipped").length;
+
+    res.json({
+      success: true,
+      totalContacts: contacts.length,
+      sent,
+      failed,
+      skipped,
+      results,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Bulk sending failed.",
+      error: error.message,
+    });
+  }
+};
+
+const getMessageLogs = (req, res) => {
+  const sent = messageLogs.filter((log) => log.status === "sent").length;
+  const failed = messageLogs.filter((log) => log.status === "failed").length;
+  const skipped = messageLogs.filter((log) => log.status === "skipped").length;
+
+  res.json({
+    success: true,
+    total: messageLogs.length,
+    sent,
+    failed,
+    skipped,
+    logs: messageLogs,
+  });
+};
+
+module.exports = {
+  sendSingleMessage,
+  sendBulkMessages,
+  getMessageLogs,
+};

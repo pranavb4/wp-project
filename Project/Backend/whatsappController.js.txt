@@ -1,0 +1,66 @@
+const whatsappConfig = require("../config/whatsapp");
+
+const startWhatsAppSession = (req, res) => {
+  const result = whatsappConfig.initializeWhatsAppClient();
+  res.json(result);
+};
+
+const getQRCode = (req, res) => {
+  res.json({
+    success: true,
+    status: whatsappConfig.status,
+    qr: whatsappConfig.qrCode,
+    message: whatsappConfig.qrCode
+      ? "QR code available. Scan it from WhatsApp mobile app."
+      : "QR code not available currently.",
+  });
+};
+
+const getWhatsAppStatus = (req, res) => {
+  res.json({
+    success: true,
+    status: whatsappConfig.status,
+    clientReady: whatsappConfig.clientReady,
+    message:
+      whatsappConfig.status === "ready"
+        ? "WhatsApp is connected and ready."
+        : "WhatsApp is not ready yet.",
+  });
+};
+
+const logoutWhatsApp = async (req, res) => {
+  try {
+    if (!whatsappConfig.client) {
+      return res.json({
+        success: true,
+        message: "No active WhatsApp client.",
+      });
+    }
+
+    await whatsappConfig.client.logout();
+
+    whatsappConfig.clientReady = false;
+    whatsappConfig.isInitializing = false;
+    whatsappConfig.qrCode = null;
+    whatsappConfig.status = "logged_out";
+    whatsappConfig.client = null;
+
+    res.json({
+      success: true,
+      message: "Logged out successfully.",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Logout failed.",
+      error: error.message,
+    });
+  }
+};
+
+module.exports = {
+  startWhatsAppSession,
+  getQRCode,
+  getWhatsAppStatus,
+  logoutWhatsApp,
+};

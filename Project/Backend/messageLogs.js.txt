@@ -1,0 +1,3 @@
+const messageLogs = [];
+
+module.exports = messageLogs;

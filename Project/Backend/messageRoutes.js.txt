@@ -1,0 +1,17 @@
+const express = require("express");
+
+const {
+  sendSingleMessage,
+  sendBulkMessages,
+  getMessageLogs,
+} = require("../controllers/messageController");
+
+const router = express.Router();
+
+router.post("/send", sendSingleMessage);
+
+router.post("/send-bulk", sendBulkMessages);
+
+router.get("/logs", getMessageLogs);
+
+module.exports = router;

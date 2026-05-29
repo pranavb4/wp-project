@@ -1,0 +1,21 @@
+project/
+│
+├── server.js
+├── config/
+│   └── whatsapp.js
+│
+├── utils/
+│   ├── delay.js
+│   ├── formatPhoneNumber.js
+│   └── formatMessage.js
+│
+├── routes/
+│   ├── whatsappRoutes.js
+│   └── messageRoutes.js
+│
+├── controllers/
+│   ├── whatsappController.js
+│   └── messageController.js
+│
+└── data/
+    └── messageLogs.js

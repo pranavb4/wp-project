@@ -1,0 +1,150 @@
+const BASE_URL = "http://localhost:5000";
+
+function showOutput(elementId, data) {
+  document.getElementById(elementId).textContent = JSON.stringify(data, null, 2);
+}
+
+async function startSession() {
+  try {
+    const response = await fetch(`${BASE_URL}/api/whatsapp/start`, {
+      method: "POST"
+    });
+
+    const data = await response.json();
+    showOutput("startOutput", data);
+  } catch (error) {
+    showOutput("startOutput", {
+      success: false,
+      error: error.message
+    });
+  }
+}
+
+async function getQR() {
+  try {
+    const response = await fetch(`${BASE_URL}/api/whatsapp/qr`);
+    const data = await response.json();
+
+    showOutput("qrOutput", data);
+
+    document.getElementById("qrText").textContent = data.qr
+      ? data.qr
+      : "QR not available. Start session first or wait for QR generation.";
+  } catch (error) {
+    showOutput("qrOutput", {
+      success: false,
+      error: error.message
+    });
+  }
+}
+
+async function checkStatus() {
+  try {
+    const response = await fetch(`${BASE_URL}/api/whatsapp/status`);
+    const data = await response.json();
+
+    showOutput("statusOutput", data);
+  } catch (error) {
+    showOutput("statusOutput", {
+      success: false,
+      error: error.message
+    });
+  }
+}
+
+async function sendSingleMessage() {
+  try {
+    const phone = document.getElementById("singlePhone").value;
+    const message = document.getElementById("singleMessage").value;
+
+    const response = await fetch(`${BASE_URL}/api/messages/send`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        phone,
+        message
+      })
+    });
+
+    const data = await response.json();
+    showOutput("singleOutput", data);
+  } catch (error) {
+    showOutput("singleOutput", {
+      success: false,
+      error: error.message
+    });
+  }
+}
+
+async function sendBulkMessages() {
+  try {
+    const contactsText = document.getElementById("contactsJson").value;
+    const messageTemplate = document.getElementById("bulkMessageTemplate").value;
+    const delayMs = Number(document.getElementById("delayMs").value);
+
+    let contacts;
+
+    try {
+      contacts = JSON.parse(contactsText);
+    } catch (error) {
+      showOutput("bulkOutput", {
+        success: false,
+        message: "Invalid contacts JSON.",
+        error: error.message
+      });
+      return;
+    }
+
+    const response = await fetch(`${BASE_URL}/api/messages/send-bulk`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        contacts,
+        messageTemplate,
+        delayMs
+      })
+    });
+
+    const data = await response.json();
+    showOutput("bulkOutput", data);
+  } catch (error) {
+    showOutput("bulkOutput", {
+      success: false,
+      error: error.message
+    });
+  }
+}
+
+async function getLogs() {
+  try {
+    const response = await fetch(`${BASE_URL}/api/messages/logs`);
+    const data = await response.json();
+
+    showOutput("logsOutput", data);
+  } catch (error) {
+    showOutput("logsOutput", {
+      success: false,
+      error: error.message
+    });
+  }
+}
+
+async function logoutWhatsapp() {
+  try {
+    const response = await fetch(`${BASE_URL}/api/whatsapp/logout`, {
+      method: "POST"
+    });
+
+    const data = await response.json();
+    showOutput("logoutOutput", data);
+  } catch (error) {
+    showOutput("logoutOutput", {
+      success: false,
+      error: error.message
+    });
+  }
+}

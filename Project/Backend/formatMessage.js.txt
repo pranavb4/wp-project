@@ -1,0 +1,8 @@
+function formatMessage(template, data) {
+  return template.replace(/{{(.*?)}}/g, (_, key) => {
+    const cleanKey = key.trim();
+    return data[cleanKey] !== undefined ? data[cleanKey] : "";
+  });
+}
+
+module.exports = formatMessage;
